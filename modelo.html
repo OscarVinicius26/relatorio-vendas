@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Relatório de vendas</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 760px; margin: 0 auto; padding: 24px 16px; color: #222; background: #fff; }
+        h1 { margin-bottom: 4px; }
+        h2 { margin-top: 36px; font-size: 20px; }
+        .aviso { color: #595959; margin-top: 0; }
+        .resumo { display: flex; flex-wrap: wrap; gap: 32px; margin-top: 28px; }
+        .resumo strong { display: block; font-size: 22px; margin-top: 4px; }
+        .linha { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+        .nome { width: 120px; }
+        .fundo { flex: 1; background: #eee; height: 18px; }
+        .barra { display: block; background: #1f6f54; height: 18px; }
+        .valor { width: 100px; text-align: right; }
+        @media (max-width: 480px) {
+            .nome { width: 90px; font-size: 14px; }
+            .valor { width: 90px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <h1>Relatório de vendas</h1>
+    <p class="aviso">Mercadinho fictício, com dados inventados.</p>
+
+    <div class="resumo">
+        <div>Total vendido <strong>{{total}}</strong></div>
+        <div>Melhor mês <strong>{{melhor_mes}}</strong></div>
+        <div>Produto que mais rendeu <strong>{{melhor_produto}}</strong></div>
+    </div>
+
+    <h2>Vendas por mês</h2>
+    {{meses}}
+
+    <h2>Vendas por produto</h2>
+    {{produtos}}
+</body>
+</html>
