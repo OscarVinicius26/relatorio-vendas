@@ -60,7 +60,10 @@ total = 0
 for mes in meses:
     total = total + meses[mes]
 
+media = total / len(meses)
+
 print("Total vendido:", reais(total))
+print("Média por mês:", reais(media))
 print("Melhor mês:", achar_maior(meses))
 print("Produto que mais rendeu:", achar_maior(produtos))
 
@@ -69,6 +72,7 @@ pagina = arquivo.read()
 arquivo.close()
 
 pagina = pagina.replace("{{total}}", reais(total))
+pagina = pagina.replace("{{media}}", reais(media))
 pagina = pagina.replace("{{melhor_mes}}", achar_maior(meses))
 pagina = pagina.replace("{{melhor_produto}}", achar_maior(produtos))
 pagina = pagina.replace("{{meses}}", montar_barras(meses))
