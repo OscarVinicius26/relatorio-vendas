@@ -11,7 +11,7 @@
 
 <form id="caixa">
   <h1>Nova venda</h1>
-  <fieldset id="produtos"><legend>Produto</legend></fieldset>
+  <fieldset id="produtos"><legend>Produto <button type="button" id="mudar">Mudar produtos e preços</button></legend></fieldset>
   <fieldset id="tipos"><legend>Tipo de venda</legend></fieldset>
   <div class="fim">
     <label>Quantidade
@@ -39,8 +39,13 @@
         <option value="7">Últimos 7 dias</option>
         <option value="30" selected>Últimos 30 dias</option>
         <option value="">Desde o começo</option>
+        <option value="datas">Escolher datas</option>
       </select>
     </label>
+    <div id="datas" hidden>
+      <label>De <input type="date" id="de" min="2000-01-01" max="2100-12-31"></label>
+      <label>Até <input type="date" id="ate" min="2000-01-01" max="2100-12-31"></label>
+    </div>
   </header>
 
   <section id="vazio" hidden>
@@ -49,14 +54,32 @@
   </section>
 
   <div id="graficos">
+    <section class="inteira" id="mais">
+      <div class="titulo">
+        <h3>Mais vendidos</h3>
+        <fieldset id="cortes"><legend class="so-leitor">Separar por</legend></fieldset>
+      </div>
+      <div id="prateleiras"></div>
+      <p id="nada" hidden>Nenhuma venda neste período.</p>
+    </section>
     <section><h3>Por tipo de venda</h3><div id="tipo" class="barras"></div></section>
-    <section class="largo"><h3>Por horário</h3><div id="horario" class="colunas"></div></section>
-    <section class="largo"><h3>Por dia, nos últimos 30 dias</h3><div id="dia" class="colunas"></div></section>
-    <section><h3>Por mês</h3><div id="mes" class="barras"></div></section>
+    <section><h3>Por horário</h3><div id="horario" class="colunas"></div></section>
+    <section class="inteira"><h3 id="titulo-dia">Por dia</h3><div id="dia" class="colunas"></div></section>
+    <section><h3>Por mês, desde o começo</h3><div id="mes" class="barras"></div></section>
     <section><h3>Por produto</h3><div id="produto" class="barras"></div></section>
-    <section class="ultimas"><h3>Últimas vendas</h3><table><thead><tr><th>Hora</th><th>Produto</th><th>Tipo</th><th class="n">Qtd.</th><th class="n">Total</th><th></th></tr></thead><tbody id="ultimas"></tbody></table></section>
+    <section class="inteira"><h3>Últimas vendas</h3><table><thead><tr><th>Hora</th><th>Produto</th><th>Tipo</th><th class="n">Qtd.</th><th class="n">Total</th><th></th></tr></thead><tbody id="ultimas"></tbody></table></section>
   </div>
 </main>
+
+<dialog id="cadastro" aria-labelledby="titulo-cadastro">
+  <form id="lista-produtos">
+    <h2 id="titulo-cadastro">Produtos e preços</h2>
+    <table><thead><tr><th>Nome</th><th>Preço (R$)</th><th></th></tr></thead><tbody id="linhas"></tbody></table>
+    <button type="button" id="novo">Adicionar produto</button>
+    <p id="aviso" role="alert"></p>
+    <div class="botoes"><button type="button" id="fechar">Cancelar</button><button class="salvar">Salvar</button></div>
+  </form>
+</dialog>
 
 <div id="dica" hidden></div>
 <script src="tela.js"></script>

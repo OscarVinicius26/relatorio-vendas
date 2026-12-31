@@ -29,10 +29,17 @@ function opcao(grupo, valor, classe, marcada, ...conteudo) {
   return label;
 }
 
-function etiqueta({ id, nome, preco }) {
+function etiqueta({ id, nome, preco }, marcada) {
   const valor = cria("i");
   valor.append(cria("small", "R$"), (preco / 100).toFixed(2).replace(".", ","));
-  return opcao("produto", id, "produto", false, cria("b", nome), valor);
+  return opcao("produto", id, "produto", marcada, cria("b", nome), valor);
+}
+
+function mostrarProdutos(novos) {
+  const antes = escolhido()?.id;
+  produtos = novos;
+  $("produtos").replaceChildren($("produtos").firstElementChild, ...produtos.map(p => etiqueta(p, p.id === antes)));
+  mostrarValor();
 }
 
 const escolhido = () => produtos.find(p => p.id === Number(new FormData($("caixa")).get("produto")));
@@ -64,9 +71,101 @@ $("caixa").addEventListener("submit", async e => {
   }
 });
 
+// ---------- produtos e preços ----------
+
+function linhaDoProduto({ id, nome = "", preco } = {}) {
+  const tr = cria("tr"), campoNome = cria("input"), campoPreco = cria("input"), tirar = cria("button", "Tirar"), celulas = [cria("td"), cria("td"), cria("td")];
+  if (id) tr.dataset.id = id;
+  Object.assign(campoNome, { value: nome, required: true, maxLength: 40, name: "nome", ariaLabel: "Nome do produto" });
+  Object.assign(campoPreco, { value: preco ? (preco / 100).toFixed(2).replace(".", ",") : "", required: true, inputMode: "decimal", name: "preco", ariaLabel: "Preço em reais" });
+  tirar.type = "button";
+  tirar.setAttribute("aria-label", `Tirar ${nome || "este produto"}`);
+  tirar.onclick = () => tr.remove();
+  celulas[0].append(campoNome); celulas[1].append(campoPreco); celulas[2].append(tirar);
+  tr.append(...celulas);
+  return tr;
+}
+
+// aceita 12,5  12,50  12.50 e 1.250,00
+function emCentavos(texto) {
+  let t = texto.replace(/R\$|\s/g, "");
+  if (t.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "").replace(",", ".");
+  return /^\d+(\.\d{1,2})?$/.test(t) ? Math.round(Number(t) * 100) : null;
+}
+
+$("mudar").onclick = () => {
+  $("aviso").textContent = "";
+  $("linhas").replaceChildren(...produtos.map(linhaDoProduto));
+  $("cadastro").showModal();
+};
+$("fechar").onclick = () => $("cadastro").close();
+$("novo").onclick = () => {
+  $("linhas").append(linhaDoProduto());
+  $("linhas").lastChild.querySelector("input").focus();
+};
+$("lista-produtos").addEventListener("submit", async e => {
+  e.preventDefault();
+  const linhas = [...$("linhas").rows], ficaram = new Set(linhas.map(l => Number(l.dataset.id)));
+  const lista = linhas.map(l => ({ id: Number(l.dataset.id) || null, nome: l.querySelector("[name=nome]").value, preco: emCentavos(l.querySelector("[name=preco]").value), linha: l }));
+  const errado = lista.find(p => !p.preco);
+  if (errado) {
+    $("aviso").textContent = `Confira o preço de ${errado.nome}. Exemplo: 12,50`;
+    return errado.linha.querySelector("[name=preco]").focus();
+  }
+  try {
+    const mudou = lista.filter(p => { const antes = produtos.find(a => a.id === p.id); return !antes || antes.nome !== p.nome || antes.preco !== p.preco; });
+    const salvo = await pedir("api/produtos", { produtos: mudou.map(({ id, nome, preco }) => ({ id, nome, preco })), tirar: produtos.filter(p => !ficaram.has(p.id)).map(p => p.id) });
+    mostrarProdutos(salvo.produtos);
+    $("cadastro").close();
+    atualizar();
+  } catch (erro) {
+    $("aviso").textContent = erro.message || "Não deu para salvar.";
+  }
+});
+
+// ---------- mais vendidos ----------
+
+const SEMANA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+const CORTES = {
+  parte: { nome: "Parte do dia", ordem: ["manha", "tarde", "noite"], titulo: p => ({ manha: "Manhã, até 12h", tarde: "Tarde, das 12h às 18h", noite: "Noite, depois das 18h" })[p] },
+  semana: { nome: "Dia da semana", ordem: ["1", "2", "3", "4", "5", "6", "0"], titulo: p => SEMANA[p] },
+  mes: { nome: "Mês", titulo: p => nomeDoMes(p) },
+};
+let mais = {};
+
+const porCento = n => `${Math.round(n)}%`;
+
+function mostrarMais() {
+  const corte = $("cortes").querySelector(":checked").value, { ordem, titulo } = CORTES[corte], linhas = mais[corte];
+  const partes = (ordem || [...new Set(linhas.map(l => l.parte))].slice(-12)).filter(p => linhas.some(l => l.parte === p));
+  $("prateleiras").replaceChildren(...partes.map(parte => {
+    const aqui = linhas.filter(l => l.parte === parte), caixa = cria("article"), lista = cria("ol");
+    lista.append(...aqui.filter(l => l.lugar <= 3).map(l => {
+      const item = cria("li");
+      item.append(cria("b", l.nome), cria("span", l.unidades.toLocaleString("pt-BR")));
+      comDica(item, `${l.nome}: ${reais(l.total)}`);
+      return item;
+    }));
+    const nome = cria("h4", titulo(parte));
+    nome.append(cria("small", "Unidades"));
+    caixa.append(nome, lista);
+    const forte = aqui.filter(l => l.destaque).sort((a, b) => b.aqui / b.normal - a.aqui / a.normal)[0];
+    if (forte) {
+      const p = cria("p", "Vende mais que o normal:");
+      p.append(cria("br"), cria("b", forte.nome), cria("br"), `${porCento(forte.aqui)} das unidades aqui, ${porCento(forte.normal)} no geral`);
+      caixa.append(p);
+    }
+    return caixa;
+  }));
+  $("nada").hidden = partes.length > 0;
+}
+
+$("cortes").append(...Object.entries(CORTES).map(([id, c], i) => opcao("corte", id, "corte", i === 0, c.nome)));
+$("cortes").addEventListener("change", mostrarMais);
+
 // ---------- relatório ----------
 
-let marca = "", maiorId = Infinity;
+let marca = "", maiorId = Infinity, mostrado;
 
 function barras(lugar, linhas) {
   const maior = Math.max(...linhas.map(l => l.total), 1);
@@ -100,10 +199,11 @@ function horarios(linhas) {
   return completar(Array.from({ length: ate - de + 1 }, (_, i) => ({ id: String(de + i).padStart(2, "0"), nome: `Das ${de + i}h às ${de + i + 1}h`, curto: `${de + i}h` })), linhas);
 }
 
-function dias(linhas, hoje) {
-  return completar(Array.from({ length: 30 }, (_, i) => {
-    const d = new Date(`${hoje}T12:00:00`);
-    d.setDate(d.getDate() - 29 + i);
+function dias(linhas, [primeiro, ultimo]) {
+  const quantos = Math.round((new Date(`${ultimo}T12:00:00`) - new Date(`${primeiro}T12:00:00`)) / 864e5) + 1;
+  return completar(Array.from({ length: quantos }, (_, i) => {
+    const d = new Date(`${primeiro}T12:00:00`);
+    d.setDate(d.getDate() + i);
     const doisNumeros = n => String(n).padStart(2, "0"), curto = `${doisNumeros(d.getDate())}/${doisNumeros(d.getMonth() + 1)}`;
     return { id: `${d.getFullYear()}-${doisNumeros(d.getMonth() + 1)}-${doisNumeros(d.getDate())}`, nome: curto, curto };
   }), linhas);
@@ -122,7 +222,11 @@ function mostrar(r) {
   barras($("produto"), doMaior(r.produto));
   barras($("mes"), r.mes.slice(-12).map(l => ({ ...l, nome: nomeDoMes(l.nome) })));
   colunas($("horario"), horarios(r.horario), 2);
-  colunas($("dia"), dias(r.dia, r.agora), 5);
+  const porDia = dias(r.dia, r.dias);
+  colunas($("dia"), porDia, Math.ceil(porDia.length / (innerWidth < 820 ? 7 : 15)));
+  $("titulo-dia").textContent = `Por dia, de ${porDia[0].nome} a ${porDia.at(-1).nome}`;
+  mais = r.mais;
+  mostrarMais();
   $("ultimas").replaceChildren(...r.ultimas.map(v => {
     const tr = cria("tr"), cancelar = cria("button", "Cancelar"), acao = cria("td"), hoje = v.quando.startsWith(r.agora);
     if (v.id > maiorId) tr.className = "nova";
@@ -134,6 +238,7 @@ function mostrar(r) {
   }));
   maiorId = Math.max(0, ...r.ultimas.map(v => v.id));
   marca = r.marca;
+  mostrado = r;
 }
 
 function confirmar(lugar, id) {
@@ -144,12 +249,32 @@ function confirmar(lugar, id) {
   lugar.replaceChildren(sim, nao);
 }
 
-const atualizar = async () => mostrar(await pedir(`api/relatorio?periodo=${$("periodo").value}`));
+async function atualizar() {
+  const pedido = new URLSearchParams({ periodo: $("periodo").value });
+  if ($("periodo").value === "datas") {
+    if (!$("de").value || !$("ate").value) return;
+    pedido.set("de", $("de").value);
+    pedido.set("ate", $("ate").value);
+  }
+  mostrar(await pedir(`api/relatorio?${pedido}`));
+}
+
+function trocarPeriodo() {
+  const datas = $("periodo").value === "datas";
+  $("datas").hidden = !datas;
+  if (datas && !$("de").value) { [$("de").value, $("ate").value] = mostrado.dias; }
+  atualizar().catch(erro => { $("contas").textContent = erro.message; });
+}
 
 // Pergunta a cada segundo se entrou venda por outra janela. Só busca tudo de novo quando entrou.
 async function vigiar() {
   try {
-    if ((await pedir("api/marca")).marca !== marca) await atualizar();
+    const nova = (await pedir("api/marca")).marca;
+    if (nova !== marca) {
+      if (nova.split("-")[2] !== marca.split("-")[2]) mostrarProdutos((await pedir("api/inicio")).produtos);
+      await atualizar();
+      marca = nova;
+    }
     if ($("recado").dataset.queda) { $("recado").textContent = ""; delete $("recado").dataset.queda; }
   } catch {
     $("recado").textContent = "O programa foi fechado. Abra de novo para registrar.";
@@ -169,13 +294,12 @@ function comDica(e, texto) {
   e.onpointerleave = () => { $("dica").hidden = true; };
 }
 
-$("periodo").onchange = atualizar;
+$("periodo").onchange = $("de").onchange = $("ate").onchange = trocarPeriodo;
 $("exemplo").onclick = async () => { await pedir("api/exemplo", {}); atualizar(); };
 
 (async () => {
   const inicio = await pedir("api/inicio");
-  produtos = inicio.produtos;
-  $("produtos").append(...produtos.map(etiqueta));
+  mostrarProdutos(inicio.produtos);
   $("tipos").append(...inicio.tipos.map((t, i) => opcao("tipo", t, "tipo", i === 0, t)));
   await atualizar();
   vigiar();
