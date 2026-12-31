@@ -36,7 +36,9 @@ def achar_maior(totais):
 
 
 def reais(valor):
-    return "R$ " + f"{valor:.2f}".replace(".", ",")
+    texto = f"{valor:,.2f}"  # sai como 1,234.50
+    texto = texto.replace(",", " ").replace(".", ",").replace(" ", ".")
+    return "R$ " + texto
 
 
 def montar_barras(totais):
