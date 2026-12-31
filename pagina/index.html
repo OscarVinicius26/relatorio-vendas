@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório de vendas</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<form id="caixa">
+  <h1>Nova venda</h1>
+  <fieldset id="produtos"><legend>Produto</legend></fieldset>
+  <fieldset id="tipos"><legend>Tipo de venda</legend></fieldset>
+  <div class="fim">
+    <label>Quantidade
+      <span class="contador">
+        <button type="button" data-soma="-1" aria-label="Tirar um">−</button>
+        <input id="quantidade" type="number" min="1" max="999" value="1" required>
+        <button type="button" data-soma="1" aria-label="Pôr mais um">+</button>
+      </span>
+    </label>
+    <button class="registrar" id="registrar" disabled>Escolha um produto</button>
+  </div>
+  <p id="recado" role="status"></p>
+</form>
+
+<main>
+  <header>
+    <div>
+      <p>Total vendido</p>
+      <h2 id="total">R$ 0,00</h2>
+      <p id="contas"></p>
+    </div>
+    <label>Período
+      <select id="periodo">
+        <option value="hoje">Hoje</option>
+        <option value="7">Últimos 7 dias</option>
+        <option value="30" selected>Últimos 30 dias</option>
+        <option value="">Desde o começo</option>
+      </select>
+    </label>
+  </header>
+
+  <section id="vazio" hidden>
+    <p>Nenhuma venda registrada ainda.</p>
+    <button type="button" id="exemplo">Experimentar com vendas inventadas</button>
+  </section>
+
+  <div id="graficos">
+    <section><h3>Por tipo de venda</h3><div id="tipo" class="barras"></div></section>
+    <section class="largo"><h3>Por horário</h3><div id="horario" class="colunas"></div></section>
+    <section class="largo"><h3>Por dia, nos últimos 30 dias</h3><div id="dia" class="colunas"></div></section>
+    <section><h3>Por mês</h3><div id="mes" class="barras"></div></section>
+    <section><h3>Por produto</h3><div id="produto" class="barras"></div></section>
+    <section class="ultimas"><h3>Últimas vendas</h3><table><thead><tr><th>Hora</th><th>Produto</th><th>Tipo</th><th class="n">Qtd.</th><th class="n">Total</th><th></th></tr></thead><tbody id="ultimas"></tbody></table></section>
+  </div>
+</main>
+
+<div id="dica" hidden></div>
+<script src="tela.js"></script>
+</body>
+</html>

@@ -1,9 +1,24 @@
 # Relatório de vendas
 
-Lê as vendas de um arquivo e cria uma página com o total, a média por mês, o melhor mês e o produto que mais rendeu.
+Registra cada venda na hora, em um banco de dados, e mostra os totais por tipo, horário, dia, mês e produto.
 
-![Página com o resumo das vendas e os gráficos por mês e por produto](telas/relatorio.png)
+![Etiquetas dos produtos para registrar a venda e os gráficos do período](telas/relatorio.png)
 
-Os dados são inventados.
+- **Na hora:** com mais de uma janela aberta, a venda feita em uma aparece nas outras em cerca de um segundo.
+- **Banco de dados:** SQLite, com as tabelas `produtos` e `vendas`. Os totais saem de consultas SQL, em [banco.py](banco.py).
+- **Preço guardado na venda:** se o produto mudar de preço, as vendas antigas continuam certas.
 
-Para rodar: `python relatorio.py` e depois abrir o `index.html`.
+Os produtos e as vendas da imagem são inventados.
+
+## Como usar
+
+Instale o [Python](https://www.python.org/downloads) e abra `abrir.bat`, ou rode `python servidor.py`. Não precisa instalar mais nada. O botão **Experimentar com vendas inventadas** cria seis meses de vendas.
+
+As vendas ficam no arquivo `vendas.db`, neste computador.
+
+Testes: `python -m unittest discover testes`
+
+## O que ainda falta
+
+- Os produtos e os preços ainda são mudados direto no banco, sem uma tela.
+- Funciona em um computador só, sem senha.
