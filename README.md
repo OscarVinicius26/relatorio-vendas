@@ -2,6 +2,8 @@
 
 Registra cada venda na hora, em um banco de dados, e mostra os totais por tipo, horário, dia, mês e produto.
 
+À esquerda, a pessoa registra a venda. À direita, os mais vendidos mudam na hora.
+
 ![Etiquetas dos produtos para registrar a venda e os mais vendidos em cada dia da semana](telas/relatorio.png)
 
 - **Mais vendidos por período:** os três primeiros em cada parte do dia, dia da semana ou mês, e o produto que vende mais que o normal ali.
